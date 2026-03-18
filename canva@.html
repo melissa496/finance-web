@@ -1,0 +1,1464 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!doctype html&gt;</p>
+<p class="p1">&lt;html lang="en" class="h-full"&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Finance Tracker&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="/_sdk/data_sdk.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="/_sdk/element_sdk.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.fund-card {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.3s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.fund-card:hover {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transform: translateY(-2px);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.loading-spinner {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 3px solid rgba(255, 255, 255, 0.3);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-top: 3px solid white;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>height: 20px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>animation: spin 1s linear infinite;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>@keyframes spin {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>0% { transform: rotate(0deg); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>100% { transform: rotate(360deg); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.history-item {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: background-color 0.2s ease;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#notes-content {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-height: 500px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>transition: max-height 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.8s ease, padding 0.8s ease;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 1rem 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>#notes-content.collapsed {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-height: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>opacity: 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;@view-transition { navigation: auto; }&lt;/style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;/head&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;body class="h-full"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="app" class="w-full h-full overflow-auto" style="background: #F7E0D4;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;nav class="bg-white shadow-lg sticky top-0 z-40"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;h2 class="text-lg font-bold" style="color: #347B98;"&gt;Finance Tracker&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex gap-6 items-center"&gt;&lt;a id="menu-link" href="#" target="_blank" rel="noopener noreferrer" class="font-semibold transition-colors" style="display: none; color: #FC600A;"&gt;&lt;/a&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/nav&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div class="max-w-6xl mx-auto px-6 py-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;header class="text-center mb-8 relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;h1 id="app-title" class="text-5xl font-bold mb-2" style="color: #347B98;"&gt;Finance Tracker&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;p class="text-lg" style="color: #092834;"&gt;Track your income and fund distributions&lt;/p&gt;&lt;button onclick="openSettingsModal()" class="absolute top-0 right-0 w-12 h-12 rounded-full flex items-center justify-center transition-all" style="background-color: #1489B8; color: white;" aria-label="Settings"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg width="24" height="24" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;circle cx="12" cy="6" r="1.5" fill="white" /&gt; &lt;circle cx="12" cy="12" r="1.5" fill="white" /&gt; &lt;circle cx="12" cy="18" r="1.5" fill="white" /&gt; &lt;line x1="8" y1="6" x2="10.5" y2="6" stroke="white" stroke-width="2" stroke-linecap="round" /&gt; &lt;line x1="13.5" y1="6" x2="16" y2="6" stroke="white" stroke-width="2" stroke-linecap="round" /&gt; &lt;line x1="8" y1="12" x2="10.5" y2="12" stroke="white" stroke-width="2" stroke-linecap="round" /&gt; &lt;line x1="13.5" y1="12" x2="16" y2="12" stroke="white" stroke-width="2" stroke-linecap="round" /&gt; &lt;line x1="8" y1="18" x2="10.5" y2="18" stroke="white" stroke-width="2" stroke-linecap="round" /&gt; &lt;line x1="13.5" y1="18" x2="16" y2="18" stroke="white" stroke-width="2" stroke-linecap="round" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/svg&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="rounded-2xl shadow-2xl p-8 mb-6" style="background: linear-gradient(to right, #347B98, #1489B8);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="text-white text-opacity-90 text-lg mb-2"&gt;Total Balance&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="total-balance" class="text-6xl font-bold text-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="current-totals" class="bg-white rounded-2xl shadow-2xl p-8 mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;h2 class="text-2xl font-bold mb-6" style="color: #347B98;"&gt;Current Fund Totals&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="grid grid-cols-1 md:grid-cols-3 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6 shadow-lg" style="background: linear-gradient(to br, #1b4d62, #0f3847);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="text-2xl font-medium" id="give-label" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Give Fund 10%</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="text-4xl font-bold mt-2" id="total-give" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;&lt;button onclick="openWithdrawalModal('give')" class="mt-4 px-4 py-2 rounded-lg text-sm font-medium transition-all text-white" style="background-color: #347B98; cursor: pointer;"&gt;Withdraw&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6 shadow-lg" style="background: linear-gradient(to br, #8b3a00, #5c2600);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="text-2xl font-medium" id="save-label" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Save Fund 60%</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="text-4xl font-bold mt-2" id="total-save" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;&lt;button onclick="openWithdrawalModal('save')" class="mt-4 px-4 py-2 rounded-lg text-sm font-medium transition-all text-white" style="background-color: #347B98;"&gt;Withdraw&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6 shadow-lg" style="background: linear-gradient(to br, #0d1f28, #051820);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="text-2xl font-medium" id="spend-label" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Spend Fund 40%</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="text-4xl font-bold mt-2" id="total-spend" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;&lt;button onclick="openWithdrawalModal('spend')" class="mt-4 px-4 py-2 rounded-lg text-sm font-medium transition-all text-white" style="background-color: #347B98;"&gt;Withdraw&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="comparison-graph" style="display: none; background-color: #347B98;" class="mb-8 rounded-2xl p-8 shadow-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 class="text-3xl font-bold text-white mb-2"&gt;Latest Income&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="text-white text-opacity-90"&gt;Impact of your most recent transaction&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="space-y-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="flex items-center justify-between mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="text-lg font-bold text-white"&gt;Give Fund&lt;/span&gt; &lt;span id="graph-give-change" class="text-2xl font-bold"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="flex items-center justify-between mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="text-lg font-bold text-white"&gt;Save Fund&lt;/span&gt; &lt;span id="graph-save-change" class="text-2xl font-bold"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="flex items-center justify-between mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="text-lg font-bold text-white"&gt;Spend Fund&lt;/span&gt; &lt;span id="graph-spend-change" class="text-2xl font-bold"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="withdrawal-comparison-graph" style="display: none; background-color: #347B98;" class="mb-8 rounded-2xl p-8 shadow-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 class="text-3xl font-bold text-white mb-2"&gt;Latest Withdrawal&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p class="text-white text-opacity-90"&gt;Impact of your most recent withdrawal&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="grid grid-cols-1 md:grid-cols-3 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="flex items-center justify-between mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="text-lg font-bold text-white"&gt;Give Fund&lt;/span&gt; &lt;span id="withdrawal-give-display" class="text-2xl font-bold text-white"&gt;–&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="flex items-center justify-between mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="text-lg font-bold text-white"&gt;Save Fund&lt;/span&gt; &lt;span id="withdrawal-save-display" class="text-2xl font-bold text-white"&gt;–&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="rounded-xl p-6" style="background-color: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="flex items-center justify-between mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="text-lg font-bold text-white"&gt;Spend Fund&lt;/span&gt; &lt;span id="withdrawal-spend-display" class="text-2xl font-bold text-white"&gt;–&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="rounded-2xl shadow-2xl p-8 mb-8" style="background: #ffffff;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;h2 class="text-2xl font-bold mb-6" style="color: #347B98;"&gt;Add Income&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;form id="finance-form" class="space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid grid-cols-1 md:grid-cols-2 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="gross-profit" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Profit&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>&lt;span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-2xl" style="color: #EF4444;"&gt;$&lt;/span&gt; &lt;input type="number" id="gross-profit" step="0.01" min="0" class="w-full pl-12 pr-4 py-4 text-2xl border-2 rounded-xl focus:outline-none transition-colors" placeholder="0.00" style="border-color: #1489B8;" required&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label for="income-date" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Date&lt;/label&gt; &lt;input type="date" id="income-date" class="w-full px-4 py-4 text-xl border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" required&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="fund-display" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="fund-card rounded-xl p-6 text-white shadow-lg" style="background: linear-gradient(to br, #1489B8, #347B98);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-sm font-medium" id="give-label-calc" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>Give Fund 10%</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-3xl font-bold mt-2" id="give-amount" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="fund-card rounded-xl p-6 text-white shadow-lg" style="background: linear-gradient(to br, #FC600A, #FB8034);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-sm font-medium" id="save-label-calc" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>Save Fund 60%</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-3xl font-bold mt-2" id="save-amount" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="fund-card rounded-xl p-6 text-white shadow-lg" style="background: linear-gradient(to br, #092834, #1a4a5f);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-sm font-medium" id="spend-label-calc" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>Spend Fund 40%</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="text-3xl font-bold mt-2" id="spend-amount" style="color: #347B98;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>$0.00</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="note-section" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="note-input" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Add a Note (Optional)&lt;/label&gt; &lt;textarea id="note-input" rows="3" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition-colors resize-none" style="border-color: #1489B8;" placeholder="Add any notes about this entry..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;button type="submit" id="save-btn" class="flex-1 text-white font-semibold py-4 px-6 rounded-xl transition-all transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2" style="background: linear-gradient(to right, #FC600A, #FB8034);"&gt; &lt;span id="save-btn-text"&gt;Calculate&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="save-spinner" class="loading-spinner" style="display: none;"&gt;&lt;/div&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl shadow-2xl p-8 mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex justify-between items-center mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2 class="text-3xl font-bold" style="color: #347B98;"&gt;Income Graph&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div id="income-graph-container" class="w-full" style="height: 400px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="text-center text-gray-500 py-16"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;p class="text-lg"&gt;No income data yet. Add your first transaction to see the graph!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl shadow-2xl p-8 mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;h2 class="text-3xl font-bold mb-4" style="color: #347B98;"&gt;Transaction History&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;p class="text-gray-600 mb-6"&gt;View all your income deposits and withdrawals&lt;/p&gt;&lt;button onclick="openHistoryModal()" class="text-white font-semibold py-3 px-8 rounded-xl transition-all shadow-lg" style="background: linear-gradient(to right, #347B98, #1489B8);"&gt;View Transaction History&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl shadow-2xl p-6 mb-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;button onclick="toggleNotesSection()" class="w-full flex justify-between items-center hover:opacity-80 transition-opacity"&gt; &lt;h2 class="text-2xl font-bold" style="color: #347B98;"&gt;Quick Notes&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg id="notes-toggle-icon" width="24" height="24" viewbox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="color: #347B98; transition: transform 0.3s ease;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;polyline points="6 9 12 15 18 9"&gt;&lt;/polyline&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/svg&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div id="notes-content" class="collapsed"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;textarea id="notepad" class="w-full h-64 px-4 py-3 border-2 rounded-lg focus:outline-none transition-colors resize-none font-mono text-sm mt-4" style="border-color: #1489B8;" placeholder="Write your notes here..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex gap-3 mt-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;button onclick="clearNotepad()" class="flex-1 text-white font-semibold py-3 px-4 rounded-lg transition-colors" style="background-color: #092834;"&gt;Clear&lt;/button&gt; &lt;button onclick="copyNotepad()" class="flex-1 text-white font-semibold py-3 px-4 rounded-lg transition-all" style="background: linear-gradient(to right, #347B98, #1489B8);"&gt;Copy&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;&lt;!-- Withdrawal Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div id="withdrawal-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;h3 class="text-2xl font-bold mb-4" style="color: #347B98;"&gt;Withdraw from &lt;span id="modal-fund-name"&gt;Fund&lt;/span&gt;&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;p class="text-gray-600 mb-6"&gt;Current balance: &lt;span id="modal-current-balance" class="font-bold"&gt;$0.00&lt;/span&gt;&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;form id="withdrawal-form"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="withdrawal-amount" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Withdrawal Amount&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-xl" style="color: #1489B8;"&gt;$&lt;/span&gt; &lt;input type="number" id="withdrawal-amount" step="0.01" min="0.01" class="w-full pl-10 pr-4 py-3 text-xl border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" placeholder="0.00" required&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="withdrawal-note" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Note (Optional)&lt;/label&gt; &lt;textarea id="withdrawal-note" rows="2" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition-colors resize-none" style="border-color: #1489B8;" placeholder="What is this withdrawal for?"&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;button type="button" onclick="closeWithdrawalModal()" class="flex-1 text-gray-800 font-semibold py-3 px-6 rounded-xl transition-colors" style="background-color: #F7E0D4;"&gt;Cancel&lt;/button&gt; &lt;button type="submit" id="withdrawal-submit-btn" class="flex-1 text-white font-semibold py-3 px-6 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" style="background: linear-gradient(to right, #FC600A, #FB8034);"&gt; &lt;span id="withdrawal-btn-text"&gt;Withdraw&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="withdrawal-spinner" class="loading-spinner" style="display: none;"&gt;&lt;/div&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;&lt;!-- History Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div id="history-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl p-8 max-w-5xl w-full mx-4 shadow-2xl max-h-[90%] overflow-hidden flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex justify-between items-center mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 class="text-3xl font-bold" style="color: #347B98;"&gt;Transaction History&lt;/h3&gt;&lt;button onclick="closeHistoryModal()" class="text-gray-500 hover:text-gray-700 text-3xl font-bold leading-none"&gt;×&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex gap-4 mb-6 flex-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;button id="sort-date-btn" onclick="setSortMode('date')" class="px-6 py-2 rounded-lg font-semibold transition-all text-white" style="background-color: #347B98;"&gt;Sort by Date&lt;/button&gt; &lt;button id="sort-type-btn" onclick="setSortMode('type')" class="px-6 py-2 rounded-lg font-semibold transition-all" style="background-color: #F7E0D4; color: #347B98;"&gt;Sort by Type&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div id="history-container" class="overflow-y-auto flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="text-center text-gray-500 py-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;p class="text-lg"&gt;No transactions yet. Start by entering your profit above!&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;&lt;!-- Settings Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div id="settings-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl p-8 max-w-lg w-full mx-4 shadow-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex justify-between items-center mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 class="text-2xl font-bold" style="color: #347B98;"&gt;Settings&lt;/h3&gt;&lt;button onclick="closeSettingsModal()" class="text-gray-500 hover:text-gray-700 text-2xl font-bold"&gt;×&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;button onclick="toggleMenuLinkSettings()" class="w-full text-white font-semibold py-2 px-6 rounded-lg transition-all" style="background: linear-gradient(to right, #347B98, #1489B8);"&gt;Menu Link Settings&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="menu-link-settings" class="rounded-lg p-4" style="display: none; background-color: rgba(52, 123, 152, 0.1);"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;label for="menu-link-url-input" class="block text-xs font-medium mb-1" style="color: #347B98;"&gt;URL&lt;/label&gt; &lt;input type="url" id="menu-link-url-input" class="w-full px-2 py-1.5 text-sm border rounded focus:outline-none" style="border-color: #1489B8;" placeholder="https://example.com"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;label for="menu-link-text-input" class="block text-xs font-medium mb-1" style="color: #347B98;"&gt;Button Text&lt;/label&gt; &lt;input type="text" id="menu-link-text-input" class="w-full px-2 py-1.5 text-sm border rounded focus:outline-none" style="border-color: #1489B8;" placeholder="Button text"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;&lt;button onclick="updateMenuLink()" class="w-full text-white text-sm font-semibold py-1.5 rounded transition-all" style="background: linear-gradient(to right, #347B98, #1489B8);"&gt;Update&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="border-b border-gray-200 pb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;h4 class="text-lg font-semibold mb-2" style="color: #347B98;"&gt;Manual Fund Adjustments&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;p class="text-sm text-gray-600 mb-4"&gt;Add, subtract, or transfer funds between accounts.&lt;/p&gt;&lt;button onclick="openManualAdjustmentModal()" class="text-white font-semibold py-2 px-6 rounded-lg transition-all" style="background: linear-gradient(to right, #1489B8, #347B98);"&gt;Manage Funds&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="border-b border-gray-200 pb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;h4 class="text-lg font-semibold mb-2" style="color: #347B98;"&gt;Manage Transaction History&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;p class="text-sm text-gray-600 mb-4"&gt;Enable delete mode to remove individual transactions from your history.&lt;/p&gt;&lt;label class="flex items-center gap-3 cursor-pointer mb-3"&gt; &lt;input type="checkbox" id="delete-mode-toggle" onchange="toggleDeleteMode()" class="w-5 h-5 rounded focus:ring-2" style="accent-color: #347B98;"&gt; &lt;span class="font-medium" style="color: #347B98;"&gt;Enable Delete Mode&lt;/span&gt; &lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div id="archive-mode-section" style="display: none;" class="ml-8 pl-4 border-l-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="flex items-center gap-3 cursor-pointer"&gt; &lt;input type="checkbox" id="archive-mode-toggle" onchange="toggleArchiveMode()" class="w-5 h-5 rounded focus:ring-2" style="accent-color: #347B98;"&gt; &lt;span class="font-medium" style="color: #347B98;"&gt;Archive Mode (hide from history only)&lt;/span&gt; &lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p class="text-xs text-gray-500 mt-2 ml-8"&gt;When checked, transactions are hidden from history but still count toward fund totals.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;h4 class="text-lg font-semibold mb-2" style="color: #347B98;"&gt;Archived Transactions&lt;/h4&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;p class="text-sm text-gray-600 mb-4"&gt;View and manage your archived transactions.&lt;/p&gt;&lt;button onclick="openArchivedModal()" class="text-white font-semibold py-2 px-6 rounded-lg transition-all" style="background: linear-gradient(to right, #347B98, #1489B8);"&gt;See Archived&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;&lt;!-- Archived Transactions Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div id="archived-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl p-8 max-w-4xl w-full mx-4 shadow-2xl max-h-[90%] overflow-hidden flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex justify-between items-center mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 class="text-2xl font-bold" style="color: #347B98;"&gt;Archived Transactions&lt;/h3&gt;&lt;button onclick="closeArchivedModal()" class="text-gray-500 hover:text-gray-700 text-2xl font-bold"&gt;×&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div id="archived-container" class="overflow-y-auto flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="text-center text-gray-500 py-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;p class="text-lg"&gt;No archived transactions.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;&lt;!-- Manual Fund Adjustment Modal --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;div id="manual-adjustment-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center" style="display: none; z-index: 60;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 shadow-2xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex justify-between items-center mb-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 class="text-2xl font-bold" style="color: #347B98;"&gt;Manual Fund Adjustments&lt;/h3&gt;&lt;button onclick="closeManualAdjustmentModal()" class="text-gray-500 hover:text-gray-700 text-2xl font-bold"&gt;×&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;div class="flex gap-2 mb-6 border-b" style="border-color: #1489B8;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="add-subtract-tab" onclick="switchAdjustmentTab('add-subtract')" class="px-6 py-3 font-semibold border-b-2 transition-all text-white" style="border-color: #347B98; background-color: #347B98;"&gt;Add / Subtract&lt;/button&gt; &lt;button id="transfer-tab" onclick="switchAdjustmentTab('transfer')" class="px-6 py-3 font-semibold border-b-2 border-transparent transition-all" style="color: #347B98;"&gt;Transfer&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;form id="add-subtract-form" class="space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="adjustment-fund" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Select Fund&lt;/label&gt; &lt;select id="adjustment-fund" class="w-full px-4 py-3 text-lg border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" required&gt; &lt;option value="give"&gt;Give Fund&lt;/option&gt; &lt;option value="save"&gt;Save Fund&lt;/option&gt; &lt;option value="spend"&gt;Spend Fund&lt;/option&gt; &lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="adjustment-type" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Action&lt;/label&gt; &lt;select id="adjustment-type" class="w-full px-4 py-3 text-lg border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" required&gt; &lt;option value="add"&gt;Add Money&lt;/option&gt; &lt;option value="subtract"&gt;Subtract Money&lt;/option&gt; &lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="adjustment-amount" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Amount&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-xl" style="color: #1489B8;"&gt;$&lt;/span&gt; &lt;input type="number" id="adjustment-amount" step="0.01" min="0.01" class="w-full pl-10 pr-4 py-3 text-xl border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" placeholder="0.00" required&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="adjustment-note" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Note (Optional)&lt;/label&gt; &lt;textarea id="adjustment-note" rows="2" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition-colors resize-none" style="border-color: #1489B8;" placeholder="Reason for adjustment..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex gap-3 pt-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;button type="button" onclick="closeManualAdjustmentModal()" class="flex-1 text-gray-800 font-semibold py-3 px-6 rounded-xl transition-colors" style="background-color: #F7E0D4;"&gt;Cancel&lt;/button&gt; &lt;button type="submit" id="adjustment-submit-btn" class="flex-1 text-white font-semibold py-3 px-6 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" style="background: linear-gradient(to right, #1489B8, #347B98);"&gt; &lt;span id="adjustment-btn-text"&gt;Apply Adjustment&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="adjustment-spinner" class="loading-spinner" style="display: none;"&gt;&lt;/div&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;form id="transfer-form" class="space-y-4" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="transfer-from" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;From Fund&lt;/label&gt; &lt;select id="transfer-from" class="w-full px-4 py-3 text-lg border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" required&gt; &lt;option value="give"&gt;Give Fund&lt;/option&gt; &lt;option value="save"&gt;Save Fund&lt;/option&gt; &lt;option value="spend"&gt;Spend Fund&lt;/option&gt; &lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="transfer-to" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;To Fund&lt;/label&gt; &lt;select id="transfer-to" class="w-full px-4 py-3 text-lg border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" required&gt; &lt;option value="give"&gt;Give Fund&lt;/option&gt; &lt;option value="save"&gt;Save Fund&lt;/option&gt; &lt;option value="spend"&gt;Spend Fund&lt;/option&gt; &lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="transfer-amount" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Amount&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;div class="relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-xl" style="color: #1489B8;"&gt;$&lt;/span&gt; &lt;input type="number" id="transfer-amount" step="0.01" min="0.01" class="w-full pl-10 pr-4 py-3 text-xl border-2 rounded-xl focus:outline-none transition-colors" style="border-color: #1489B8;" placeholder="0.00" required&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;label for="transfer-note" class="block text-lg font-semibold mb-2" style="color: #347B98;"&gt;Note (Optional)&lt;/label&gt; &lt;textarea id="transfer-note" rows="2" class="w-full px-4 py-3 border-2 rounded-xl focus:outline-none transition-colors resize-none" style="border-color: #1489B8;" placeholder="Reason for transfer..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex gap-3 pt-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">       </span>&lt;button type="button" onclick="closeManualAdjustmentModal()" class="flex-1 text-gray-800 font-semibold py-3 px-6 rounded-xl transition-colors" style="background-color: #F7E0D4;"&gt;Cancel&lt;/button&gt; &lt;button type="submit" id="transfer-submit-btn" class="flex-1 text-white font-semibold py-3 px-6 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" style="background: linear-gradient(to right, #1489B8, #347B98);"&gt; &lt;span id="transfer-btn-text"&gt;Transfer Funds&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="transfer-spinner" class="loading-spinner" style="display: none;"&gt;&lt;/div&gt;&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">     </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">   </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const defaultConfig = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app_title: "Finance Tracker",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>give_percentage_label: "Give Fund 10%",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>save_percentage_label: "Save Fund 60%",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spend_percentage_label: "Spend Fund 40%",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background_color: "#F7E0D4",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>card_background: "#ffffff",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>primary_color: "#347B98",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>accent_color: "#FC600A",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>highlight_color: "#1489B8",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>shadow_color: "#092834",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text_color: "#347B98",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font_family: "Inter",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font_size: 16,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>menu_link_url: "https://canva.com",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>menu_link_text: "Visit Link"</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let allRecords = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let isCalculated = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentWithdrawalFund = '';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let deleteMode = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let archiveMode = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let sortMode = 'date';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentGrossProfit = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentGiveFund = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentSaveFund = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentSpendFund = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let isCalculationPreview = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let lockedComparisonData = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('DOMContentLoaded', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const today = new Date().toISOString().split('T')[0];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('income-date').value = today;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const dataHandler = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>onDataChanged(data) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>allRecords = data.sort((a, b) =&gt; new Date(b.timestamp) - new Date(a.timestamp));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateTotals();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderHistory();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderIncomeGraph();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!isCalculationPreview) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>updateComparisonGraph();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>updateWithdrawalGraph();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateTotals() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let giveTotal = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let saveTotal = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let spendTotal = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>allRecords.forEach(record =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (record.type === 'deposit') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>giveTotal += record.give_fund;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>saveTotal += record.save_fund;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>spendTotal += record.spend_fund;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'withdrawal') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') giveTotal -= record.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'save') saveTotal -= record.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'spend') spendTotal -= record.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'adjustment_add') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') giveTotal += record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'save') saveTotal += record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'spend') spendTotal += record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'adjustment_subtract') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') giveTotal -= record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'save') saveTotal -= record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'spend') spendTotal -= record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'transfer') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_from === 'give') giveTotal -= record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_from === 'save') saveTotal -= record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_from === 'spend') spendTotal -= record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_to === 'give') giveTotal += record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_to === 'save') saveTotal += record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_to === 'spend') spendTotal += record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const totalBalance = giveTotal + saveTotal + spendTotal;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('total-balance').textContent = formatCurrency(totalBalance);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('total-give').textContent = formatCurrency(giveTotal);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('total-save').textContent = formatCurrency(saveTotal);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('total-spend').textContent = formatCurrency(spendTotal);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateComparisonGraph();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateComparisonGraph() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// If data is locked from a preview, keep showing it</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (lockedComparisonData) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateGraphBar('give', lockedComparisonData.give);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateGraphBar('save', lockedComparisonData.save);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateGraphBar('spend', lockedComparisonData.spend);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('comparison-graph').style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (allRecords.length &lt; 1) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('comparison-graph').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const latestRecord = allRecords[0];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (latestRecord.archived) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('comparison-graph').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Calculate state BEFORE the latest transaction (excluding the latest one)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let previousGive = 0, previousSave = 0, previousSpend = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 1; i &lt; allRecords.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const record = allRecords[i];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!record.archived) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.type === 'deposit') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>previousGive += record.give_fund;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>previousSave += record.save_fund;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>previousSpend += record.spend_fund;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else if (record.type === 'withdrawal') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'give') previousGive -= record.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'save') previousSave -= record.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'spend') previousSpend -= record.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else if (record.type === 'adjustment_add') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'give') previousGive += record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'save') previousSave += record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'spend') previousSpend += record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else if (record.type === 'adjustment_subtract') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'give') previousGive -= record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'save') previousSave -= record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.fund_type === 'spend') previousSpend -= record.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else if (record.type === 'transfer') {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.transfer_from === 'give') previousGive -= record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.transfer_from === 'save') previousSave -= record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.transfer_from === 'spend') previousSpend -= record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.transfer_to === 'give') previousGive += record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.transfer_to === 'save') previousSave += record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (record.transfer_to === 'spend') previousSpend += record.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Calculate state AFTER applying ONLY the latest transaction</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let currentGive = previousGive, currentSave = previousSave, currentSpend = previousSpend;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (latestRecord.type === 'deposit') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentGive += latestRecord.give_fund;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentSave += latestRecord.save_fund;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentSpend += latestRecord.spend_fund;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (latestRecord.type === 'withdrawal') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'give') currentGive -= latestRecord.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'save') currentSave -= latestRecord.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'spend') currentSpend -= latestRecord.withdrawal_amount;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (latestRecord.type === 'adjustment_add') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'give') currentGive += latestRecord.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'save') currentSave += latestRecord.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'spend') currentSpend += latestRecord.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (latestRecord.type === 'adjustment_subtract') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'give') currentGive -= latestRecord.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'save') currentSave -= latestRecord.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.fund_type === 'spend') currentSpend -= latestRecord.adjustment_amount;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (latestRecord.type === 'transfer') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.transfer_from === 'give') currentGive -= latestRecord.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.transfer_from === 'save') currentSave -= latestRecord.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.transfer_from === 'spend') currentSpend -= latestRecord.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.transfer_to === 'give') currentGive += latestRecord.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.transfer_to === 'save') currentSave += latestRecord.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (latestRecord.transfer_to === 'spend') currentSpend += latestRecord.transfer_amount;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Show the difference caused by the latest transaction only</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const giveDiff = currentGive - previousGive;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const saveDiff = currentSave - previousSave;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spendDiff = currentSpend - previousSpend;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateGraphBar('give', giveDiff);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateGraphBar('save', saveDiff);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateGraphBar('spend', spendDiff);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('comparison-graph').style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isCalculationPreview = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateGraphBar(type, diff) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const changeLabel = document.getElementById(`graph-${type}-change`);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (diff &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>changeLabel.innerHTML = `&lt;span style="color: #86EFAC;"&gt;↑ ${formatCurrency(diff)}&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (diff &lt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>changeLabel.innerHTML = `&lt;span style="color: #FF6B6B;"&gt;↓ ${formatCurrency(Math.abs(diff))}&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>changeLabel.innerHTML = `&lt;span style="color: rgba(255, 255, 255, 0.6);"&gt;–&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateWithdrawalGraph() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const withdrawalGraphDiv = document.getElementById('withdrawal-comparison-graph');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Find the most recent withdrawal record (excluding archived ones)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const latestWithdrawal = allRecords.find(r =&gt; r.type === 'withdrawal' &amp;&amp; !r.archived);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!latestWithdrawal) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>withdrawalGraphDiv.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Only update the display for the fund that was withdrawn from</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fundMap = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'give': 'withdrawal-give-display',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'save': 'withdrawal-save-display',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'spend': 'withdrawal-spend-display'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const displayId = fundMap[latestWithdrawal.fund_type];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (displayId) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById(displayId).innerHTML = `&lt;span style="color: #FF6B6B;"&gt;↓ ${formatCurrency(latestWithdrawal.withdrawal_amount)}&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>withdrawalGraphDiv.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function formatCurrency(amount) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return new Intl.NumberFormat('en-US', {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>style: 'currency',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currency: 'USD',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>minimumFractionDigits: 2</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}).format(amount);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function calculateFunds(grossProfit) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const giveFund = grossProfit * 0.10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const remainder = grossProfit - giveFund;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const saveFund = remainder * 0.60;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spendFund = remainder * 0.40;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>return { giveFund, saveFund, spendFund };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateFundDisplay(funds) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('give-amount').textContent = formatCurrency(funds.giveFund);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('save-amount').textContent = formatCurrency(funds.saveFund);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('spend-amount').textContent = formatCurrency(funds.spendFund);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('fund-display').style.display = 'grid';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('note-section').style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showComparisonPreview(funds) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('graph-give-change').innerHTML = `&lt;span style="color: #86EFAC;"&gt;↑ ${formatCurrency(funds.giveFund)}&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('graph-save-change').innerHTML = `&lt;span style="color: #86EFAC;"&gt;↑ ${formatCurrency(funds.saveFund)}&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('graph-spend-change').innerHTML = `&lt;span style="color: #86EFAC;"&gt;↑ ${formatCurrency(funds.spendFund)}&lt;/span&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('comparison-graph').style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isCalculationPreview = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Lock the comparison data so it stays after save</p>
+<p class="p1"><span class="Apple-converted-space">      </span>lockedComparisonData = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>give: funds.giveFund,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>save: funds.saveFund,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>spend: funds.spendFund</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('finance-form').addEventListener('submit', async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const grossProfitInput = document.getElementById('gross-profit');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const grossProfit = parseFloat(grossProfitInput.value);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (isNaN(grossProfit) || grossProfit &lt; 0) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!isCalculated) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const funds = calculateFunds(grossProfit);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentGrossProfit = grossProfit;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentGiveFund = funds.giveFund;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentSaveFund = funds.saveFund;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentSpendFund = funds.spendFund;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateFundDisplay(funds);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showComparisonPreview(funds);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('save-btn-text').textContent = 'Save Entry';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isCalculated = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (allRecords.length &gt;= 999) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>showInlineMessage('Maximum limit of 999 entries reached. Please delete some entries first.');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const saveBtn = document.getElementById('save-btn');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const saveBtnText = document.getElementById('save-btn-text');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const saveSpinner = document.getElementById('save-spinner');</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveBtnText.textContent = 'Saving...';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveSpinner.style.display = 'block';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const noteInput = document.getElementById('note-input');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const note = noteInput.value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const dateInput = document.getElementById('income-date');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const selectedDate = dateInput.value ? new Date(dateInput.value + 'T12:00:00') : new Date();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const result = await window.dataSdk.create({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: 'deposit',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>gross_profit: currentGrossProfit,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>give_fund: currentGiveFund,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>save_fund: currentSaveFund,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>spend_fund: currentSpendFund,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>note: note,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>timestamp: selectedDate.toISOString(),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>withdrawal_amount: 0,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>fund_type: '',</p>
+<p class="p1"><span class="Apple-converted-space">          </span>archived: false</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>saveSpinner.style.display = 'none';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>grossProfitInput.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>noteInput.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>dateInput.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('fund-display').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>document.getElementById('note-section').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>saveBtnText.textContent = 'Calculate';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>isCalculated = false;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// Don't clear the locked comparison data - keep it showing</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>saveBtnText.textContent = 'Save Entry';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>showInlineMessage('Failed to save entry. Please try again.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('gross-profit').addEventListener('input', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (isCalculated) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('fund-display').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('note-section').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('save-btn-text').textContent = 'Calculate';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>isCalculated = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function openWithdrawalModal(fundType) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>currentWithdrawalFund = fundType;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const modal = document.getElementById('withdrawal-modal');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fundName = document.getElementById('modal-fund-name');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const currentBalance = document.getElementById('modal-current-balance');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let balance = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let fundLabel = '';</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (fundType === 'give') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fundLabel = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>balance = parseFloat(document.getElementById('total-give').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (fundType === 'save') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fundLabel = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>balance = parseFloat(document.getElementById('total-save').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (fundType === 'spend') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fundLabel = 'Spend Fund';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>balance = parseFloat(document.getElementById('total-spend').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>fundName.textContent = fundLabel;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>currentBalance.textContent = formatCurrency(balance);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>modal.style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('withdrawal-amount').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('withdrawal-note').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function closeWithdrawalModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('withdrawal-modal').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>currentWithdrawalFund = '';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('withdrawal-form').addEventListener('submit', async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (allRecords.length &gt;= 999) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Maximum limit of 999 entries reached.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const amount = parseFloat(document.getElementById('withdrawal-amount').value);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const note = document.getElementById('withdrawal-note').value.trim();</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let currentBalance = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (currentWithdrawalFund === 'give') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentBalance = parseFloat(document.getElementById('total-give').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (currentWithdrawalFund === 'save') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentBalance = parseFloat(document.getElementById('total-save').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (currentWithdrawalFund === 'spend') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentBalance = parseFloat(document.getElementById('total-spend').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (amount &gt; currentBalance) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Withdrawal amount cannot exceed current balance.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const submitBtn = document.getElementById('withdrawal-submit-btn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const btnText = document.getElementById('withdrawal-btn-text');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spinner = document.getElementById('withdrawal-spinner');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btnText.textContent = 'Processing...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spinner.style.display = 'block';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await window.dataSdk.create({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: 'withdrawal',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>withdrawal_amount: amount,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fund_type: currentWithdrawalFund,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>note: note,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>timestamp: new Date().toISOString(),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gross_profit: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>give_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>save_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>spend_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>archived: false</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btnText.textContent = 'Withdraw';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spinner.style.display = 'none';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>closeWithdrawalModal();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updateWithdrawalGraph();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Failed to process withdrawal.');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderHistory() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = document.getElementById('history-container');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let visibleRecords = allRecords.filter(record =&gt; !record.archived);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (sortMode === 'date') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>visibleRecords.sort((a, b) =&gt; new Date(b.timestamp) - new Date(a.timestamp));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (sortMode === 'type') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>visibleRecords.sort((a, b) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (a.type === b.type) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return new Date(b.timestamp) - new Date(a.timestamp);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return a.type === 'deposit' ? -1 : 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (visibleRecords.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>container.innerHTML = `&lt;div class="text-center text-gray-500 py-8"&gt;&lt;p class="text-lg"&gt;No transactions yet. Start by entering your profit above!&lt;/p&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const historyHTML = visibleRecords.map((record) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const buttonText = archiveMode ? 'Archive' : 'Delete';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const deleteButton = deleteMode ? `&lt;button onclick="deleteRecord('${record.__backendId}')" class="font-medium px-3 py-1 rounded transition-colors" style="color: #FC600A;"&gt;` + buttonText + `&lt;/button&gt;` : '';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (record.type === 'withdrawal') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let fundName = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') fundName = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'save') fundName = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'spend') fundName = 'Spend Fund';</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="history-item border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-3"&gt;&lt;div&gt;&lt;div class="text-xl font-bold" style="color: #FC600A;"&gt;- ${formatCurrency(record.withdrawal_amount)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Withdrawal from ${fundName}&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;${deleteButton}&lt;/div&gt;${record.note ? `&lt;div class="rounded-lg p-3 mt-3" style="background-color: rgba(52, 123, 152, 0.1);"&gt;&lt;div class="text-xs font-medium mb-1" style="color: #347B98;"&gt;Note:&lt;/div&gt;&lt;div class="text-sm text-gray-700"&gt;${record.note}&lt;/div&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'adjustment_add') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let fundName = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') fundName = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'save') fundName = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'spend') fundName = 'Spend Fund';</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="history-item border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-3"&gt;&lt;div&gt;&lt;div class="text-xl font-bold" style="color: #1489B8;"&gt;+ ${formatCurrency(record.adjustment_amount)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Manual Addition to ${fundName}&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;${deleteButton}&lt;/div&gt;${record.note ? `&lt;div class="rounded-lg p-3 mt-3" style="background-color: rgba(20, 137, 184, 0.1);"&gt;&lt;div class="text-xs font-medium mb-1" style="color: #1489B8;"&gt;Note:&lt;/div&gt;&lt;div class="text-sm text-gray-700"&gt;${record.note}&lt;/div&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'adjustment_subtract') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let fundName = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') fundName = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'save') fundName = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'spend') fundName = 'Spend Fund';</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="history-item border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-3"&gt;&lt;div&gt;&lt;div class="text-xl font-bold" style="color: #FC600A;"&gt;- ${formatCurrency(record.adjustment_amount)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Manual Subtraction from ${fundName}&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;${deleteButton}&lt;/div&gt;${record.note ? `&lt;div class="rounded-lg p-3 mt-3" style="background-color: rgba(252, 96, 10, 0.1);"&gt;&lt;div class="text-xs font-medium mb-1" style="color: #FC600A;"&gt;Note:&lt;/div&gt;&lt;div class="text-sm text-gray-700"&gt;${record.note}&lt;/div&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (record.type === 'transfer') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let fromName = '', toName = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_from === 'give') fromName = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.transfer_from === 'save') fromName = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.transfer_from === 'spend') fromName = 'Spend Fund';</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.transfer_to === 'give') toName = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.transfer_to === 'save') toName = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.transfer_to === 'spend') toName = 'Spend Fund';</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="history-item border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-3"&gt;&lt;div&gt;&lt;div class="text-xl font-bold" style="color: #347B98;"&gt;${formatCurrency(record.transfer_amount)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Transfer: ${fromName} → ${toName}&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;${deleteButton}&lt;/div&gt;${record.note ? `&lt;div class="rounded-lg p-3 mt-3" style="background-color: rgba(52, 123, 152, 0.1);"&gt;&lt;div class="text-xs font-medium mb-1" style="color: #347B98;"&gt;Note:&lt;/div&gt;&lt;div class="text-sm text-gray-700"&gt;${record.note}&lt;/div&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="history-item border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-4"&gt;&lt;div&gt;&lt;div class="text-2xl font-bold" style="color: #347B98;"&gt;+ ${formatCurrency(record.gross_profit)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Income Deposit&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;${deleteButton}&lt;/div&gt;&lt;div class="grid grid-cols-3 gap-4 mb-3"&gt;&lt;div class="rounded-lg p-3" style="background-color: rgba(20, 137, 184, 0.1);"&gt;&lt;div class="text-xs font-medium" style="color: #1489B8;"&gt;Give Fund&lt;/div&gt;&lt;div class="text-lg font-bold" style="color: #1489B8;"&gt;+ ${formatCurrency(record.give_fund)}&lt;/div&gt;&lt;/div&gt;&lt;div class="rounded-lg p-3" style="background-color: rgba(252, 96, 10, 0.1);"&gt;&lt;div class="text-xs font-medium" style="color: #FC600A;"&gt;Save Fund&lt;/div&gt;&lt;div class="text-lg font-bold" style="color: #FC600A;"&gt;+ ${formatCurrency(record.save_fund)}&lt;/div&gt;&lt;/div&gt;&lt;div class="rounded-lg p-3" style="background-color: rgba(9, 40, 52, 0.1);"&gt;&lt;div class="text-xs font-medium" style="color: #092834;"&gt;Spend Fund&lt;/div&gt;&lt;div class="text-lg font-bold" style="color: #092834;"&gt;+ ${formatCurrency(record.spend_fund)}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;${record.note ? `&lt;div class="rounded-lg p-3 mt-3" style="background-color: rgba(52, 123, 152, 0.1);"&gt;&lt;div class="text-xs font-medium mb-1" style="color: #347B98;"&gt;Note:&lt;/div&gt;&lt;div class="text-sm text-gray-700"&gt;${record.note}&lt;/div&gt;&lt;/div&gt;` : ''}&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}).join('');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.innerHTML = historyHTML;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function openHistoryModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('history-modal').style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderHistory();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function closeHistoryModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('history-modal').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function setSortMode(mode) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sortMode = mode;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dateBtn = document.getElementById('sort-date-btn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const typeBtn = document.getElementById('sort-type-btn');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (mode === 'date') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dateBtn.style.background = 'linear-gradient(to right, #347B98, #1489B8)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dateBtn.style.color = 'white';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>typeBtn.style.background = '#F7E0D4';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>typeBtn.style.color = '#347B98';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dateBtn.style.background = '#F7E0D4';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dateBtn.style.color = '#347B98';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>typeBtn.style.background = 'linear-gradient(to right, #347B98, #1489B8)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>typeBtn.style.color = 'white';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderHistory();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function deleteRecord(backendId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const record = allRecords.find(r =&gt; r.__backendId === backendId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!record) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const deleteBtn = event.target;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const originalText = deleteBtn.textContent;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>deleteBtn.textContent = archiveMode ? 'Archiving...' : 'Deleting...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>deleteBtn.disabled = true;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let result;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (archiveMode) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>record.archived = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>result = await window.dataSdk.update(record);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>result = await window.dataSdk.delete(record);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>deleteBtn.textContent = originalText;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>deleteBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage(`Failed to ${archiveMode ? 'archive' : 'delete'} record.`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderIncomeGraph() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = document.getElementById('income-graph-container');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const deposits = allRecords.filter(record =&gt; record.type === 'deposit');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (deposits.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>container.innerHTML = `&lt;div class="text-center text-gray-500 py-16"&gt;&lt;p class="text-lg"&gt;No income data yet. Add your first transaction to see the graph!&lt;/p&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const monthlyData = {};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>deposits.forEach(record =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const date = new Date(record.timestamp);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const monthLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!monthlyData[monthKey]) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>monthlyData[monthKey] = {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>label: monthLabel,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>total: 0,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>count: 0</p>
+<p class="p1"><span class="Apple-converted-space">          </span>};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>monthlyData[monthKey].total += record.gross_profit;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>monthlyData[monthKey].count += 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const sortedMonths = Object.keys(monthlyData).sort().slice(-12);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const chartData = sortedMonths.map(key =&gt; monthlyData[key]);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (chartData.length === 0) return;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const maxValue = Math.max(...chartData.map(d =&gt; d.total));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderAreaChart(container, chartData, maxValue);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderAreaChart(container, chartData, maxValue) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const width = 100;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const height = 100;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const padding = 10;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const plotWidth = width - padding * 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const plotHeight = height - padding * 2;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const points = chartData.map((data, index) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const x = padding + (index / (chartData.length - 1)) * plotWidth;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const y = padding + plotHeight - (data.total / maxValue) * plotHeight;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return { x, y, data };</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const linePathD = points.map((p, i) =&gt; `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const areaPathD = `${linePathD} L ${points[points.length - 1].x} ${height - padding} L ${points[0].x} ${height - padding} Z`;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const pointsHTML = points.map((p, index) =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;circle cx="${p.x}" cy="${p.y}" r="1.5" fill="#347B98" stroke="white" stroke-width="0.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;title&gt;${p.data.label}: ${formatCurrency(p.data.total)} (${p.data.count} transactions)&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/circle&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;text x="${p.x}" y="${p.y - 3}" text-anchor="middle" font-size="3" font-weight="bold" fill="#347B98"&gt;${formatCurrency(p.data.total)}&lt;/text&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;text x="${p.x}" y="${height - 2}" text-anchor="middle" font-size="3.5" font-weight="bold" fill="#374151"&gt;${p.data.label}&lt;/text&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`).join('');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;svg viewBox="0 0 ${width} ${height}" style="width: 100%; height: 100%; background: linear-gradient(to top, #f9fafb 0%, #ffffff 100%); border-radius: 12px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;defs&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;stop offset="0%" style="stop-color:#1489B8;stop-opacity:0.6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;stop offset="100%" style="stop-color:#347B98;stop-opacity:0.1" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/linearGradient&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/defs&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;path d="${areaPathD}" fill="url(#areaGradient)"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;path d="${linePathD}" fill="none" stroke="#347B98" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>${pointsHTML}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;line x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}" stroke="#e5e7eb" stroke-width="0.3"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function toggleDeleteMode() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>deleteMode = document.getElementById('delete-mode-toggle').checked;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const archiveSection = document.getElementById('archive-mode-section');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (deleteMode) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>archiveSection.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>archiveSection.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('archive-mode-toggle').checked = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>archiveMode = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderHistory();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function toggleArchiveMode() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>archiveMode = document.getElementById('archive-mode-toggle').checked;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderHistory();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function openSettingsModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('settings-modal').style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('menu-link-url-input').value = defaultConfig.menu_link_url;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('menu-link-text-input').value = defaultConfig.menu_link_text;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function toggleMenuLinkSettings() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const settingsDiv = document.getElementById('menu-link-settings');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>settingsDiv.style.display = settingsDiv.style.display === 'none' ? 'block' : 'none';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function closeSettingsModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('settings-modal').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function updateMenuLink() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const url = document.getElementById('menu-link-url-input').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const text = document.getElementById('menu-link-text-input').value.trim();</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!url || !text) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Please enter both URL and link text.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>defaultConfig.menu_link_url = url;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>defaultConfig.menu_link_text = text;</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (window.elementSdk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.elementSdk.setConfig({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>menu_link_url: url,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>menu_link_text: text</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeSettingsModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showInlineMessage('Menu link updated successfully!');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function openManualAdjustmentModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('manual-adjustment-modal').style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>switchAdjustmentTab('add-subtract');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function closeManualAdjustmentModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('manual-adjustment-modal').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('add-subtract-form').reset();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('transfer-form').reset();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function switchAdjustmentTab(tab) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const addSubtractTab = document.getElementById('add-subtract-tab');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const transferTab = document.getElementById('transfer-tab');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const addSubtractForm = document.getElementById('add-subtract-form');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const transferForm = document.getElementById('transfer-form');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (tab === 'add-subtract') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addSubtractTab.style.background = 'linear-gradient(to right, #347B98, #1489B8)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addSubtractTab.style.color = 'white';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transferTab.style.background = 'transparent';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transferTab.style.color = '#347B98';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addSubtractForm.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transferForm.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addSubtractTab.style.background = 'transparent';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addSubtractTab.style.color = '#347B98';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transferTab.style.background = 'linear-gradient(to right, #347B98, #1489B8)';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transferTab.style.color = 'white';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>addSubtractForm.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transferForm.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('add-subtract-form').addEventListener('submit', async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (allRecords.length &gt;= 999) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Maximum limit of 999 entries reached.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fund = document.getElementById('adjustment-fund').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const type = document.getElementById('adjustment-type').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const amount = parseFloat(document.getElementById('adjustment-amount').value);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const note = document.getElementById('adjustment-note').value.trim();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const submitBtn = document.getElementById('adjustment-submit-btn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const btnText = document.getElementById('adjustment-btn-text');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spinner = document.getElementById('adjustment-spinner');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btnText.textContent = 'Processing...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spinner.style.display = 'block';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await window.dataSdk.create({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: type === 'add' ? 'adjustment_add' : 'adjustment_subtract',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>withdrawal_amount: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fund_type: fund,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>adjustment_amount: amount,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>note: note || `Manual ${type} to ${fund} fund`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>timestamp: new Date().toISOString(),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gross_profit: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>give_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>save_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>spend_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>archived: false</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btnText.textContent = 'Apply Adjustment';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spinner.style.display = 'none';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>closeManualAdjustmentModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Failed to apply adjustment.');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('transfer-form').addEventListener('submit', async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (allRecords.length &gt;= 999) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Maximum limit of 999 entries reached.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fromFund = document.getElementById('transfer-from').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const toFund = document.getElementById('transfer-to').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const amount = parseFloat(document.getElementById('transfer-amount').value);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const note = document.getElementById('transfer-note').value.trim();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (fromFund === toFund) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Cannot transfer to the same fund.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let sourceBalance = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (fromFund === 'give') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sourceBalance = parseFloat(document.getElementById('total-give').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (fromFund === 'save') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sourceBalance = parseFloat(document.getElementById('total-save').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (fromFund === 'spend') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sourceBalance = parseFloat(document.getElementById('total-spend').textContent.replace(/[$,]/g, ''));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (amount &gt; sourceBalance) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Insufficient funds for transfer.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const submitBtn = document.getElementById('transfer-submit-btn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const btnText = document.getElementById('transfer-btn-text');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spinner = document.getElementById('transfer-spinner');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btnText.textContent = 'Processing...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spinner.style.display = 'block';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await window.dataSdk.create({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: 'transfer',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>withdrawal_amount: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fund_type: '',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transfer_from: fromFund,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transfer_to: toFund,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>transfer_amount: amount,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>note: note || `Transfer from ${fromFund} to ${toFund}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>timestamp: new Date().toISOString(),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gross_profit: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>give_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>save_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>spend_fund: 0,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>archived: false,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>adjustment_amount: 0</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btnText.textContent = 'Transfer Funds';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>spinner.style.display = 'none';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>closeManualAdjustmentModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Failed to transfer funds.');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showInlineMessage(message) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const toast = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>toast.className = 'fixed top-8 left-1/2 transform -translate-x-1/2 text-white px-6 py-3 rounded-lg shadow-lg z-50';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>toast.style.background = '#092834';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>toast.textContent = message;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.body.appendChild(toast);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>toast.remove();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, 3000);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function openArchivedModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('archived-modal').style.display = 'flex';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderArchivedTransactions();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function closeArchivedModal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('archived-modal').style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderArchivedTransactions() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = document.getElementById('archived-container');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const archivedRecords = allRecords.filter(record =&gt; record.archived);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (archivedRecords.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>container.innerHTML = `&lt;div class="text-center text-gray-500 py-8"&gt;&lt;p class="text-lg"&gt;No archived transactions.&lt;/p&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const archivedHTML = archivedRecords.map((record) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (record.type === 'withdrawal') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let fundName = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (record.fund_type === 'give') fundName = 'Give Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'save') fundName = 'Save Fund';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (record.fund_type === 'spend') fundName = 'Spend Fund';</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-3"&gt;&lt;div&gt;&lt;div class="text-xl font-bold" style="color: #FC600A;"&gt;- ${formatCurrency(record.withdrawal_amount)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Withdrawal from ${fundName}&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;&lt;div class="flex gap-2"&gt;&lt;button onclick="unarchiveRecord('${record.__backendId}')" class="font-medium px-3 py-1 rounded transition-colors" style="color: #347B98;"&gt;Unarchive&lt;/button&gt;&lt;button onclick="permanentlyDeleteRecord('${record.__backendId}')" class="font-medium px-3 py-1 rounded transition-colors" style="color: #FC600A;"&gt;Delete&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `&lt;div class="border-b border-gray-200 py-6 last:border-b-0"&gt;&lt;div class="flex justify-between items-start mb-4"&gt;&lt;div&gt;&lt;div class="text-2xl font-bold" style="color: #347B98;"&gt;+ ${formatCurrency(record.gross_profit)}&lt;/div&gt;&lt;div class="text-sm text-gray-600 mt-1"&gt;Income Deposit&lt;/div&gt;&lt;div class="text-sm text-gray-500 mt-1"&gt;${new Date(record.timestamp).toLocaleString()}&lt;/div&gt;&lt;/div&gt;&lt;div class="flex gap-2"&gt;&lt;button onclick="unarchiveRecord('${record.__backendId}')" class="font-medium px-3 py-1 rounded transition-colors" style="color: #347B98;"&gt;Unarchive&lt;/button&gt;&lt;button onclick="permanentlyDeleteRecord('${record.__backendId}')" class="font-medium px-3 py-1 rounded transition-colors" style="color: #FC600A;"&gt;Delete&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="grid grid-cols-3 gap-4 mb-3"&gt;&lt;div class="rounded-lg p-3" style="background-color: rgba(20, 137, 184, 0.1);"&gt;&lt;div class="text-xs font-medium" style="color: #1489B8;"&gt;Give&lt;/div&gt;&lt;div class="text-lg font-bold" style="color: #1489B8;"&gt;+ ${formatCurrency(record.give_fund)}&lt;/div&gt;&lt;/div&gt;&lt;div class="rounded-lg p-3" style="background-color: rgba(252, 96, 10, 0.1);"&gt;&lt;div class="text-xs font-medium" style="color: #FC600A;"&gt;Save&lt;/div&gt;&lt;div class="text-lg font-bold" style="color: #FC600A;"&gt;+ ${formatCurrency(record.save_fund)}&lt;/div&gt;&lt;/div&gt;&lt;div class="rounded-lg p-3" style="background-color: rgba(9, 40, 52, 0.1);"&gt;&lt;div class="text-xs font-medium" style="color: #092834;"&gt;Spend&lt;/div&gt;&lt;div class="text-lg font-bold" style="color: #092834;"&gt;+ ${formatCurrency(record.spend_fund)}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}).join('');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.innerHTML = archivedHTML;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function unarchiveRecord(backendId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const record = allRecords.find(r =&gt; r.__backendId === backendId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!record) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const btn = event.target;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btn.textContent = 'Unarchiving...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btn.disabled = true;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>record.archived = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await window.dataSdk.update(record);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderArchivedTransactions();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.textContent = 'Unarchive';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Failed to unarchive record.');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function permanentlyDeleteRecord(backendId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const record = allRecords.find(r =&gt; r.__backendId === backendId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!record) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const btn = event.target;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btn.textContent = 'Deleting...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btn.disabled = true;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await window.dataSdk.delete(record);</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderArchivedTransactions();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.textContent = 'Delete';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showInlineMessage('Failed to delete record.');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function clearNotepad() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('notepad').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function copyNotepad() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const notepad = document.getElementById('notepad');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>notepad.select();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.execCommand('copy');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const copyBtn = event.target;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const originalText = copyBtn.textContent;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>copyBtn.textContent = 'Copied!';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>copyBtn.textContent = originalText;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, 1500);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function toggleNotesSection() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const notesContent = document.getElementById('notes-content');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const toggleIcon = document.getElementById('notes-toggle-icon');</p>
+<p class="p2"><span class="Apple-converted-space">      </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (notesContent.classList.contains('collapsed')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>notesContent.classList.remove('collapsed');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>toggleIcon.style.transform = 'rotate(180deg)';</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Scroll to bottom after animation completes</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const app = document.getElementById('app');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>app.scrollTop = app.scrollHeight;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, 400);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>notesContent.classList.add('collapsed');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>toggleIcon.style.transform = 'rotate(0deg)';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function onConfigChange(config) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const appTitle = config.app_title || defaultConfig.app_title;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const giveLabel = config.give_percentage_label || defaultConfig.give_percentage_label;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const saveLabel = config.save_percentage_label || defaultConfig.save_percentage_label;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const spendLabel = config.spend_percentage_label || defaultConfig.spend_percentage_label;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const customFont = config.font_family || defaultConfig.font_family;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const baseFontSize = config.font_size || defaultConfig.font_size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const menuLinkUrl = config.menu_link_url || defaultConfig.menu_link_url;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const menuLinkText = config.menu_link_text || defaultConfig.menu_link_text;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('app-title').textContent = appTitle;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('give-label').textContent = giveLabel;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('save-label').textContent = saveLabel;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('spend-label').textContent = spendLabel;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const menuLink = document.getElementById('menu-link');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (menuLinkUrl &amp;&amp; menuLinkText) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>menuLink.href = menuLinkUrl;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>menuLink.textContent = menuLinkText;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>menuLink.style.display = 'block';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>menuLink.style.display = 'none';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.body.style.fontFamily = `${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('app-title').style.fontSize = `${baseFontSize * 2}px`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('DOMContentLoaded', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (window.elementSdk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.elementSdk.init({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>defaultConfig,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>onConfigChange,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>mapToCapabilities: (config) =&gt; ({</p>
+<p class="p1"><span class="Apple-converted-space">            </span>recolorables: [</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                </span>get: () =&gt; config.background_color || defaultConfig.background_color,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>config.background_color = value;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>window.elementSdk.setConfig({ background_color: value });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>},</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                </span>get: () =&gt; config.primary_color || defaultConfig.primary_color,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>config.primary_color = value;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>window.elementSdk.setConfig({ primary_color: value });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>},</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                </span>get: () =&gt; config.accent_color || defaultConfig.accent_color,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>config.accent_color = value;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>window.elementSdk.setConfig({ accent_color: value });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>},</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                </span>get: () =&gt; config.highlight_color || defaultConfig.highlight_color,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>config.highlight_color = value;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>window.elementSdk.setConfig({ highlight_color: value });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>},</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                </span>get: () =&gt; config.shadow_color || defaultConfig.shadow_color,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>config.shadow_color = value;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>window.elementSdk.setConfig({ shadow_color: value });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>borderables: [],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fontEditable: {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>get: () =&gt; config.font_family || defaultConfig.font_family,</p>
+<p class="p1"><span class="Apple-converted-space">              </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>config.font_family = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>window.elementSdk.setConfig({ font_family: value });</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>},</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fontSizeable: {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>get: () =&gt; config.font_size || defaultConfig.font_size,</p>
+<p class="p1"><span class="Apple-converted-space">              </span>set: (value) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>config.font_size = value;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>window.elementSdk.setConfig({ font_size: value });</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>mapToEditPanelValues: (config) =&gt; new Map([</p>
+<p class="p1"><span class="Apple-converted-space">            </span>["app_title", config.app_title || defaultConfig.app_title],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>["give_percentage_label", config.give_percentage_label || defaultConfig.give_percentage_label],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>["save_percentage_label", config.save_percentage_label || defaultConfig.save_percentage_label],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>["spend_percentage_label", config.spend_percentage_label || defaultConfig.spend_percentage_label],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>["menu_link_url", config.menu_link_url || defaultConfig.menu_link_url],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>["menu_link_text", config.menu_link_text || defaultConfig.menu_link_text]</p>
+<p class="p1"><span class="Apple-converted-space">          </span>])</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function initializeApp() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let attempts = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>while (!window.dataSdk &amp;&amp; attempts &lt; 50) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await new Promise(resolve =&gt; setTimeout(resolve, 100));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>attempts++;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!window.dataSdk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.error("Data SDK failed to load");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const result = await window.dataSdk.init(dataHandler);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!result.isOk) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.error("Failed to initialize data SDK", result.error);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>initializeApp();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space"> </span>&lt;script&gt;(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dd844be81d08dca',t:'MTc3MzcxMTQwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&amp;&amp;(document.onreadystatechange=e,c())}}}})();&lt;/script&gt;&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
